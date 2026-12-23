@@ -15,7 +15,7 @@ Build a small 3D-printed duck robot that walks using a reinforcement learning po
   <img src="docs/assets/real-walk.gif" alt="Microduck walking" width="560">
 </p>
 
-**Contents:** [Parts](#bom) · [3D printing](#3d-printing) · [**Assembly guide**](docs/ASSEMBLY.md) · [Servo IDs](#servo-ids) · [Wiring](#wiring) · [Flash the image](#using-microduckimgxz) · [First run](#first-run) · [Gamepad](#gamepad-mode) · [Simulation](#simulation) · [Training](#training) · [Troubleshooting](#troubleshooting) · [Safety](#safety-notes) · [License](#license)
+**Contents:** [Parts](#bom) · [3D printing](#3d-printing) · [Cost](#cost-and-where-to-buy) · [**Assembly guide**](docs/ASSEMBLY.md) · [Servo IDs](#servo-ids) · [Wiring](#wiring) · [Flash the image](#using-microduckimgxz) · [First run](#first-run) · [Gamepad](#gamepad-mode) · [Simulation](#simulation) · [Training](#training) · [Troubleshooting](#troubleshooting) · [Questions](#common-questions) · [Safety](#safety-notes) · [License](#license)
 
 Video tutorial (by the original author): https://www.youtube.com/watch?v=Vep8AjoCnEM
 
@@ -72,19 +72,39 @@ The following is the main bill of materials for building one Microduck. Prices v
 | Storage | 16GB or larger microSD card | 1 | Use a reliable new card. The image expands the filesystem on first boot. |
 | IMU | BNO080/BNO085/BNO086 module | 1 | Read over I2C. The code auto-detects common BNO08x addresses. |
 | Mechanical parts | 3D-printed parts | 65 | Print from `microduck-3d-print.3mf`. See [3D Printing](#3d-printing). PLA is recommended. |
-| Screws | M2 self-tapping screws, assorted 5 to 12 mm | 150 | The printed parts have 128 M2 clearance holes and 33 pilot holes, and some screws pass through two parts. |
+| Screws | M2 self-tapping screws | 0 | Included with the servos: 84 M2x6 and 140 M2x8 for 128 screw holes. |
 | Screws | M2.5 screws | 4 | Raspberry Pi mounting. |
 | Bearings | 22 x 16 x 4 mm | 11 | Printable: the print file includes 18. |
 | Bearings | 15 x 10 x 3 mm | 3 | Printable: the print file includes 2, so print one more. |
-| Cables | Dynamixel 3-pin cables | 14 | 5 per leg and 4 for the neck and head. Have 2 spares. |
+| Cables | Dynamixel 3-pin cables | 2 spares | The 14 you need (5 per leg, 4 for the neck and head) come with the servos. |
 | Cables | USB cable, power wire, power connectors | 1 set | Raspberry Pi to OpenRB-150, battery, switch and 5V regulator. |
-| Setup tools | Dynamixel U2D2 + U2D2 Power Hub | 1 set | Used to configure servo IDs, baud rate, and parameters. One set can be shared across multiple robots. |
+| Setup tools (optional) | Dynamixel U2D2 + U2D2 Power Hub | 1 set | Used to configure servo IDs, baud rate, and parameters. One set can be shared across multiple robots. |
 
 Recommended extras:
 
 - Spare XL330 servos, spare 6V battery, power wires, and Dynamixel cables.
 - JST-EH terminals, crimping tool, heat-shrink tubing, and hot glue.
 - A multimeter for checking polarity and battery voltage.
+
+## Cost and Where to Buy
+
+The servos are most of the cost. The original author estimated about 5,000 RMB for a complete robot. These are example prices in India, checked on 23 December 2026. Prices and stock change, so check before ordering.
+
+| Part | Qty | Price each | Total | Example shop |
+| :--- | :---: | ---: | ---: | :--- |
+| XL330-M288-T servo | 14 | ₹3,659 | ₹51,226 | [MG Super Labs](https://mgsl.in/products/dynamixel-xl330-m288-t) (out of stock when checked) |
+| OpenRB-150 | 1 | ₹3,809 | ₹3,809 | [MG Super Labs](https://mgsl.in/products/robt9020183000) |
+| BNO085 module | 1 | ₹2,039 | ₹2,039 | [Robocraze](https://robocraze.com/products/bno085-9-dof-orientation-imu-sensor-fusion-nano-breakout-board), or [Robu](https://robu.in/product/bno085-sensor-module/) at ₹2,329 |
+| Raspberry Pi Zero 2 W | 1 | ₹2,210 | ₹2,210 | [Partsly](https://partsly.in/product/rc-3538-raspberry-pi-zero-2-w) (restock or inquiry when checked) |
+| **Main parts** | | | **₹59,284** | |
+
+The total leaves out the battery, 5V regulator, microSD card, switch, wiring, filament and shipping. A U2D2 is optional: the OpenRB-150 can connect the servos to Dynamixel Wizard over USB.
+
+Ways to spend less or risk less:
+
+- Run the [simulation](#simulation) first. It is free.
+- Compare the price at [robotis.us](https://robotis.us), where the same servo has been listed at $27.49, and add shipping and import duty.
+- Buy one servo and print one leg first, to check that the parts fit before ordering the rest.
 
 ## 3D Printing
 
@@ -171,6 +191,7 @@ flowchart TD
 
 Notes:
 
+- The OpenRB-150 has four servo ports, so you can plug each chain into its own port instead of using a splitter.
 - The physical cable order can follow the mechanical layout, but the servo IDs must match the table above.
 - If the bus has communication errors, first check that the OpenRB-150 enumerates correctly, then check battery voltage, ground, cable order, and servo IDs.
 - Normally the code automatically selects the OpenRB-150 USB serial port. If not found, it falls back to `/dev/ttyACM0`, `/dev/serial0`, `/dev/ttyAMA0`, or `/dev/ttyS0`.
@@ -614,6 +635,18 @@ Hold the robot first, then check:
 - IMU mounting orientation is correct.
 - `walk.onnx` matches the current hardware.
 
+## Common Questions
+
+**Can I use cheaper servos, such as Feetech or hobby servos?** Not without redoing the project. The code speaks the Dynamixel protocol, the printed parts fit the XL330, and the walking model was trained on how the XL330 behaves.
+
+**Does it have a camera or vision?** No. The 3D model shows a camera behind the eyepiece, but there is no camera code here.
+
+**Are editable CAD files available?** Not for the duck. This repository has STL meshes in `mjlab_microduck/src/mjlab_microduck/robot/microduck/assets/` and the 3MF print file. The `microduck.step` file in the old history is a different robot.
+
+**What is the default login?** User `user`, password `password`. Change it after the first login with `passwd`.
+
+**Why does it turn slowly?** A bug in the original training code skipped turning on the spot, so the included walking model never practised it. The training code here is fixed, but the included model is still the original one. Train a new one to get the benefit.
+
 ## Safety Notes
 
 - Hold the robot during the first run.
@@ -638,6 +671,7 @@ Fixes to the code:
 - Restored the missing `uv.lock` that `make setup` needs.
 - The calibration tool used an outdated sensor orientation, so a correctly mounted sensor looked wrong.
 - The head movement used a joint the duck does not have.
+- Turning on the spot was never practised in training. The fix is by [guhyun9454](https://github.com/AI-FanGe/Microduck-build-tutorial/pull/20).
 
 ## License
 

@@ -50,12 +50,12 @@ Left and right versions are mirror images. Hold each one next to the pictures be
 | :--- | :--- | :--- |
 | Large bearing, 22 mm outside, 16 mm inside, 4 mm wide | 11: 4 per leg, 1 on the neck, 2 in the head | 11, printed or bought |
 | Small bearing, 15 mm outside, 10 mm inside, 3 mm wide | 3: 1 per ankle, 1 in the head | 3, printed or bought |
-| Clearance holes for M2 screws (2.1 to 2.4 mm) | 128 across all printed parts | 150 M2 self-tapping screws, assorted 5 to 12 mm |
+| Clearance holes for M2 screws (2.1 to 2.4 mm) | 128 across all printed parts | Already in the servo boxes: 14 servos bring 84 M2x6 and 140 M2x8 self-tapping screws |
 | Pilot holes that M2 screws cut into (1.5 to 1.6 mm) | 33 | Included above |
 | Raspberry Pi mounting holes (2.7 mm) | 4 | 4 M2.5 screws |
-| Servo cables, 3-pin | 14: 5 per leg, 4 for the neck and head | 14, plus 2 spare |
+| Servo cables, 3-pin | 14: 5 per leg, 4 for the neck and head | Already in the servo boxes: one 180 mm cable per servo. Buy 2 spares |
 
-The hole counts are measured. The number of screws you need is lower than 128, because some screws pass through two parts. The model does not specify screw lengths: measure the depth of a hole before choosing a screw, because a screw that is too long can damage a servo.
+The hole counts are measured. The number of screws you need is lower than 128, because some screws pass through two parts. Each XL330 box contains six M2x6 screws for the horn and ten M2x8 screws for the body. The model does not say where another length is needed, so measure the depth of a hole before choosing a screw, because a screw that is too long can damage a servo.
 
 ### Tools
 
