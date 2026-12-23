@@ -587,7 +587,7 @@ Hold the robot first, then check:
 ## What changed in this edition
 
 - The README is English only, and the calibration tool's interface is translated.
-- The 3D print file was renamed from `microduck3D打印.3mf`, and its plate names are translated. The part geometry is unchanged.
+- The 3D print file is renamed to `microduck-3d-print.3mf`, and its plate names are translated. The part geometry is unchanged.
 - The duck simulation model (`mjlab_microduck/src/mjlab_microduck/robot/`) is restored from the original project's git history, because the training code cannot load without it.
 - The `microduck/cad/` and `microduck/docs/` folders that the original author deleted are not restored. They describe the Microban humanoid, whose parts and servo IDs do not match this duck.
 - Added a print plate guide, sub-project READMEs, a table of contents and a license overview.
