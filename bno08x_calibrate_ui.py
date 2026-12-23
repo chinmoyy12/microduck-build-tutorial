@@ -499,29 +499,29 @@ class App:
         self.capture_samples: list[dict[str, Any]] = []
         root.title("BNO08x IMU training check")
         root.protocol("WM_DELETE_WINDOW", self.close)
-        self.status = tk.StringVar(value="正在连接 Pi Zero...")
+        self.status = tk.StringVar(value="Connecting to the Pi Zero...")
         self.values = tk.StringVar(value="")
         tk.Label(root, textvariable=self.status, anchor="w", justify="left").pack(fill="x", padx=8, pady=(8, 4))
         tk.Label(root, textvariable=self.values, font=("monospace", 11), anchor="w", justify="left").pack(fill="x", padx=8)
         hints = (
-            "操作方法：按下面按钮，每次按提示把机器人保持 5 秒。\n"
-            "必须先做：直立静止。然后做：前倾、后仰、左倾、右倾。最后可做：水平原地转动。\n"
-            "目标：直立时 projected_gravity 接近 [0, 0, -1]，gyro 接近 [0, 0, 0]。"
+            "How to use: press a button below and hold the robot in that pose for 5 seconds.\n"
+            "Do this first: upright and still. Then: lean forward, backward, left, right. Optional last step: rotate in place on a level surface.\n"
+            "Target when upright: projected_gravity close to [0, 0, -1] and gyro close to [0, 0, 0]."
         )
         tk.Label(root, text=hints, anchor="w", justify="left").pack(fill="x", padx=8, pady=6)
         btns = tk.Frame(root)
         btns.pack(fill="x", padx=8, pady=4)
-        tk.Button(btns, text="1 直立静止 5秒", command=lambda: self.start_capture("upright_still")).pack(side="left")
-        tk.Button(btns, text="2 前倾 5秒", command=lambda: self.start_capture("pitch_forward")).pack(side="left", padx=3)
-        tk.Button(btns, text="3 后仰 5秒", command=lambda: self.start_capture("pitch_backward")).pack(side="left", padx=3)
-        tk.Button(btns, text="4 左倾 5秒", command=lambda: self.start_capture("roll_left")).pack(side="left", padx=3)
-        tk.Button(btns, text="5 右倾 5秒", command=lambda: self.start_capture("roll_right")).pack(side="left", padx=3)
-        tk.Button(btns, text="6 水平转动 5秒", command=lambda: self.start_capture("yaw_rotate")).pack(side="left", padx=3)
+        tk.Button(btns, text="1 Upright still 5s", command=lambda: self.start_capture("upright_still")).pack(side="left")
+        tk.Button(btns, text="2 Lean forward 5s", command=lambda: self.start_capture("pitch_forward")).pack(side="left", padx=3)
+        tk.Button(btns, text="3 Lean backward 5s", command=lambda: self.start_capture("pitch_backward")).pack(side="left", padx=3)
+        tk.Button(btns, text="4 Lean left 5s", command=lambda: self.start_capture("roll_left")).pack(side="left", padx=3)
+        tk.Button(btns, text="5 Lean right 5s", command=lambda: self.start_capture("roll_right")).pack(side="left", padx=3)
+        tk.Button(btns, text="6 Rotate level 5s", command=lambda: self.start_capture("yaw_rotate")).pack(side="left", padx=3)
         btns2 = tk.Frame(root)
         btns2.pack(fill="x", padx=8, pady=4)
-        tk.Button(btns2, text="清空采样", command=self.reset).pack(side="left")
-        tk.Button(btns2, text="复制完整报告", command=self.copy).pack(side="left", padx=6)
-        tk.Button(btns2, text="退出", command=self.close).pack(side="right")
+        tk.Button(btns2, text="Clear samples", command=self.reset).pack(side="left")
+        tk.Button(btns2, text="Copy full report", command=self.copy).pack(side="left", padx=6)
+        tk.Button(btns2, text="Quit", command=self.close).pack(side="right")
         self.text = scrolledtext.ScrolledText(root, width=110, height=14, font=("monospace", 10))
         self.text.pack(fill="both", expand=True, padx=8, pady=(4, 8))
         self.stream.start()
@@ -537,20 +537,20 @@ class App:
         s = self.full_report()
         self.root.clipboard_clear()
         self.root.clipboard_append(s)
-        self.status.set("完整报告已复制，可以发给我或用于设置训练参数")
+        self.status.set("Full report copied. Share it or use it to set the training parameters")
 
     def start_capture(self, name: str) -> None:
         self.capture_name = name
         self.capture_until = time.perf_counter() + 5.0
         self.capture_samples = []
-        self.status.set(f"正在采样 {name}: 保持这个姿态 5 秒，不要晃动")
+        self.status.set(f"Sampling {name}: hold this pose for 5 seconds and keep still")
 
     def finish_capture(self) -> None:
         if self.capture_name is None:
             return
         title = f"CAPTURE {self.capture_name}"
         self.records.append(summarize_samples(self.capture_samples, title))
-        self.status.set(f"{self.capture_name} 采样完成，继续按下一个按钮")
+        self.status.set(f"{self.capture_name} sampling complete. Press the next button")
         self.capture_name = None
         self.capture_samples = []
 
@@ -599,7 +599,7 @@ class App:
             if remaining <= 0:
                 self.finish_capture()
             else:
-                self.status.set(f"正在采样 {self.capture_name}: 还剩 {remaining:.1f} 秒")
+                self.status.set(f"Sampling {self.capture_name}: {remaining:.1f} s left")
         self.render()
         self.root.after(100, self.poll)
 
