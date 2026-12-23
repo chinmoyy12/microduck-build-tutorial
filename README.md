@@ -46,17 +46,17 @@ The current release image includes:
 - Walking model `~/microduck/src/agents/walk.onnx`.
 - Headless gamepad service `microduck-gamepad.service`, so the walking controller can be started from a gamepad after boot.
 
-Current prebuilt image (729 MB):
+Current prebuilt image (733 MB, hosted on the original project's release page):
 
-- [microduck.img.xz](https://github.com/chinmoyy12/microduck-build-tutorial/releases/download/image.v1-clean/microduck.img.xz)
+- [microduck.img.xz](https://github.com/AI-FanGe/Microduck-build-tutorial/releases/download/image.v1/microduck.img.xz)
 
 SHA256:
 
 ```text
-b68fd3c927d9502e48ee5d173a0cb79b0982b0319eb39f17faa76881a26fd3a7
+096885dc32fb5b1db2ad69ba6bea868d8ab988f2b47c0d884eb63ba0dfdcb5c4
 ```
 
-This is the original author's image with leftover private data removed (old Wi-Fi settings in deleted files, Bluetooth pairings and command history). The software on it is unchanged. The cleaned image passes a file system check but has not been started on a real Raspberry Pi yet. If it does not boot, use the [original image](https://github.com/AI-FanGe/Microduck-build-tutorial/releases/tag/image.v1).
+The image contains an older copy of the code. After the first boot, run `make sync` from `microduck/` to update it.
 
 ## BOM
 
@@ -629,7 +629,6 @@ Hold the robot first, then check:
 - The duck simulation model (`mjlab_microduck/src/mjlab_microduck/robot/`) is restored from the original project's git history, because the training code cannot load without it.
 - The `microduck/cad/` and `microduck/docs/` folders that the original author deleted are not restored. They describe the Microban humanoid, whose parts and servo IDs do not match this duck.
 - Added the [assembly guide](docs/ASSEMBLY.md), exact part counts, a print plate guide, sub-project READMEs, a table of contents and a license overview.
-- The prebuilt image is republished without leftover private data.
 
 Fixes to the code:
 
