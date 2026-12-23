@@ -11,6 +11,10 @@ from moves.move import MotorCommand, Move, MoveState
 LOGGING = False 
 
 
+# The duck turns its head with head_yaw, which is limited to about +/-0.35 rad.
+HEAD_JOINT = "head_yaw"
+
+
 class RotateHeadMove(Move):
     """
     Generate a sinusoidal head rotation between +/- *amplitude_rad* with a frequency *frequency*.
@@ -26,7 +30,7 @@ class RotateHeadMove(Move):
     def __init__(
         self,
         frequency: float = 0.35,
-        amplitude_rad: float = math.pi / 4,
+        amplitude_rad: float = 0.3,
         lerp_duration: float = 0.5,
     ) -> None:
         super().__init__()
@@ -47,11 +51,11 @@ class RotateHeadMove(Move):
     def on_start(self, obs: Observation, command: MotorCommand) -> None:
         if self._lerp_start_time_s is None:
             self._lerp_start_time_s = obs.robot_state.time_s
-            self._lerp_start_angle = obs.robot_state.motor_positions.get("head", 0.0)
+            self._lerp_start_angle = obs.robot_state.motor_positions.get(HEAD_JOINT, 0.0)
 
         t = (obs.robot_state.time_s - self._lerp_start_time_s) / self.lerp_duration
         t = min(t, 1.0)
-        command.target_angles["head"] = self._lerp_start_angle * (1.0 - t)
+        command.target_angles[HEAD_JOINT] = self._lerp_start_angle * (1.0 - t)
 
         if t >= 1.0:
             self._lerp_start_time_s = None
@@ -61,11 +65,11 @@ class RotateHeadMove(Move):
     def step(self, obs: Observation, command: MotorCommand) -> None:
         t = obs.robot_state.time_s - self._active_start_time_s
         head_angle = self.amplitude_rad * math.sin(2.0 * math.pi * self.frequency * t)
-        command.target_angles["head"] = head_angle
+        command.target_angles[HEAD_JOINT] = head_angle
 
         if LOGGING:
-            self._obs_head_angle.append(obs.robot_state.motor_positions.get("head", 0.0))
-            self._obs_head_velocity.append(obs.robot_state.motor_velocities.get("head", 0.0))
+            self._obs_head_angle.append(obs.robot_state.motor_positions.get(HEAD_JOINT, 0.0))
+            self._obs_head_velocity.append(obs.robot_state.motor_velocities.get(HEAD_JOINT, 0.0))
             self._target_head_angle.append(head_angle)
             self._target_head_velocity.append(2.0 * math.pi * self.frequency * self.amplitude_rad * math.cos(2.0 * math.pi * self.frequency * t))
 
@@ -82,11 +86,11 @@ class RotateHeadMove(Move):
 
         if self._lerp_start_time_s is None:
             self._lerp_start_time_s = obs.robot_state.time_s
-            self._lerp_start_angle = obs.robot_state.motor_positions.get("head", 0.0)
+            self._lerp_start_angle = obs.robot_state.motor_positions.get(HEAD_JOINT, 0.0)
 
         t = (obs.robot_state.time_s - self._lerp_start_time_s) / self.lerp_duration
         t = min(t, 1.0)
-        command.target_angles["head"] = self._lerp_start_angle * (1.0 - t)
+        command.target_angles[HEAD_JOINT] = self._lerp_start_angle * (1.0 - t)
 
         if t >= 1.0:
             self._lerp_start_time_s = None

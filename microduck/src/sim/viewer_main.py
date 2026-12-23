@@ -4,35 +4,31 @@
 """Kinematic viewer entry point — never deployed to the robot.
 
 Usage:
-    uv run src/sim/viewer_main.py --hz 25
+    uv run --group sim src/sim/viewer_main.py --hz 25
     make viewer
 """
 
 import argparse
+from pathlib import Path
 
-from scheduler import Scheduler
 from input.keyboard_input import KeyboardInputSource
-from sim.placo_controller import PlacoViewerController
 from moves.rotate_head import RotateHeadMove
-from moves.squat import SquatMove
+from scheduler import Scheduler
+from sim.kinematic_controller import KinematicViewerController
+
+STOP_FLAG = Path("/tmp/microduck_scheduler.stop")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run microduck scheduler in MeshCat kinematic viewer.")
+    parser = argparse.ArgumentParser(description="Show the duck model without physics. Press h to turn the head.")
     parser.add_argument("--hz", type=float, default=50.0, metavar="FREQ", help="Scheduler frequency in Hz (default: 50)")
     args = parser.parse_args()
 
-    controller = PlacoViewerController(model_path="src/model/mjcf", dt=1.0 / args.hz)
-    input_source = KeyboardInputSource(move_keys={"h": "head", "s": "squat"})
-
     scheduler = Scheduler(
         frequency_hz=args.hz,
-        controller=controller,
-        input_source=input_source,
-        moves={
-            "head": RotateHeadMove(),
-            "squat": SquatMove(),
-        },
+        controller=KinematicViewerController(lambda: STOP_FLAG.write_text("stop\n", encoding="ascii")),
+        input_source=KeyboardInputSource(move_keys={"h": "head"}),
+        moves={"head": RotateHeadMove()},
     )
     scheduler.run()
 

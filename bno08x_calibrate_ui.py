@@ -39,7 +39,8 @@ except ImportError:
     sys.exit(1)
 
 
-DEFAULT_MOUNT_QUAT = "0.5,-0.5,-0.5,0.5"
+# Same value and convention as IMU_MOUNT_QUAT in microduck/src/constants.py.
+DEFAULT_MOUNT_QUAT = "0.7071068,0,0.7071068,0"
 LOG_PATH = "/tmp/microduck_bno08x_calibrate_ui.log"
 
 REMOTE_TEMPLATE = r"""
@@ -285,7 +286,7 @@ try:
             if now - last_emit < 0.05:
                 continue
             last_emit = now
-            body_q = qn(qm(last_q, qc(MOUNT_QUAT)))
+            body_q = qn(qm(last_q, MOUNT_QUAT))
             body_gyro = q_apply_inv(MOUNT_QUAT, last_g)
             pg = q_apply_inv(body_q, (0.0, 0.0, -1.0))
             elapsed = max(1e-6, now - start)

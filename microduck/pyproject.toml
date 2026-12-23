@@ -14,7 +14,7 @@ dependencies = [
 
 [dependency-groups]
 sim = [
-    "better-actuator-models",
+    "better-actuator-models==1.0.1",
     "mujoco>=3.8.1",
 ]
 

@@ -59,16 +59,11 @@ from mjlab.envs.mdp.actions import JointPositionActionCfg
 from mjlab.sensor import ContactMatch, ContactSensorCfg, ObjRef, TerrainHeightSensorCfg, RingPatternCfg
 
 from mjlab_microduck.tasks.mdp import (
-    reward_based_staged_curriculum,
-    reward_based_curriculum,
     step_based_staged_curriculum,
     set_command_velocity,
     set_stepping_parameters,
-    set_push_parameters,
     no_stepping_penalty,
     feet_distance_penalty,
-    penalize_stepping_while_standing,
-    stepping_curriculum,
     UniformVelocityCommandWithRotation,
     action_target_limits_l2,
     mounted_body_ang_vel,
@@ -465,12 +460,12 @@ def make_microduck_velocity_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
             projected_gravity = terms["actor-projected_gravity"]
 
             print("\n")
-            print(f"base_ang_vel: ")
+            print("base_ang_vel: ")
             print(f"x: {base_ang_vel[0]:.3f}")
             print(f"y: {base_ang_vel[1]:.3f}")
             print(f"z: {base_ang_vel[2]:.3f}")
             print("\n")
-            print(f"projected_gravity: ")
+            print("projected_gravity: ")
             print(f"x: {projected_gravity[0]:.3f}")
             print(f"y: {projected_gravity[1]:.3f}")
             print(f"z: {projected_gravity[2]:.3f}")

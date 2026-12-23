@@ -8,6 +8,7 @@ Start with the [main README](../README.md) for wiring, servo IDs, flashing and f
 make sync    # copy the code to the Pi
 make run     # copy the code and start the control loop
 make stop    # stop the control loop
+make sim-test  # test walking in simulation, no robot needed
 ```
 
 The Makefile connects to the SSH host `microduck`. The prebuilt image uses the login `user`, so add this to `~/.ssh/config`:

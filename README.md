@@ -15,7 +15,7 @@ Build a small 3D-printed duck robot that walks using a reinforcement learning po
   <img src="docs/assets/real-walk.gif" alt="Microduck walking" width="560">
 </p>
 
-**Contents:** [Parts](#bom) · [3D printing](#3d-printing) · [Servo IDs](#servo-ids) · [Wiring](#wiring) · [Flash the image](#using-microduckimgxz) · [First run](#first-run) · [Gamepad](#gamepad-mode) · [Training](#training) · [Troubleshooting](#troubleshooting) · [Safety](#safety-notes) · [License](#license)
+**Contents:** [Parts](#bom) · [3D printing](#3d-printing) · [**Assembly guide**](docs/ASSEMBLY.md) · [Servo IDs](#servo-ids) · [Wiring](#wiring) · [Flash the image](#using-microduckimgxz) · [First run](#first-run) · [Gamepad](#gamepad-mode) · [Simulation](#simulation) · [Training](#training) · [Troubleshooting](#troubleshooting) · [Safety](#safety-notes) · [License](#license)
 
 Video tutorial (by the original author): https://www.youtube.com/watch?v=Vep8AjoCnEM
 
@@ -46,15 +46,17 @@ The current release image includes:
 - Walking model `~/microduck/src/agents/walk.onnx`.
 - Headless gamepad service `microduck-gamepad.service`, so the walking controller can be started from a gamepad after boot.
 
-Current prebuilt image (733 MB, hosted on the original project's release page):
+Current prebuilt image (729 MB):
 
-- [microduck.img.xz](https://github.com/AI-FanGe/Microduck-build-tutorial/releases/download/image.v1/microduck.img.xz)
+- [microduck.img.xz](https://github.com/chinmoyy12/microduck-build-tutorial/releases/download/image.v1-clean/microduck.img.xz)
 
 SHA256:
 
 ```text
-096885dc32fb5b1db2ad69ba6bea868d8ab988f2b47c0d884eb63ba0dfdcb5c4
+b68fd3c927d9502e48ee5d173a0cb79b0982b0319eb39f17faa76881a26fd3a7
 ```
+
+This is the original author's image with leftover private data removed (old Wi-Fi settings in deleted files, Bluetooth pairings and command history). The software on it is unchanged. The cleaned image passes a file system check but has not been started on a real Raspberry Pi yet. If it does not boot, use the [original image](https://github.com/AI-FanGe/Microduck-build-tutorial/releases/tag/image.v1).
 
 ## BOM
 
@@ -65,14 +67,17 @@ The following is the main bill of materials for building one Microduck. Prices v
 | Main controller | Raspberry Pi Zero 2 W | 1 | Runs the control program, Bluetooth gamepad, Wi-Fi, and SSH. |
 | Servo controller | ROBOTIS OpenRB-150 | 1 | Connected to the Raspberry Pi over USB. It communicates with the XL330 servo bus. The code first looks for `/dev/serial/by-id/usb-ROBOTIS_OpenRB-150_*`. |
 | Servos | Dynamixel XL330-M288-T | 14 | The current walking code uses 14 servos: 10 for the legs and 4 for the head/neck. An optional mouth servo can use ID 15, but the walking policy does not depend on it. |
-| Battery | Ready-made 6V rechargeable battery | 1 | This hardware setup uses a ready-made 6V battery pack, not a custom two-cell pack. Make sure the battery can provide enough peak current. |
+| Battery | Ready-made 6V rechargeable battery | 1 | This hardware setup uses a ready-made 6V battery pack, not a custom two-cell pack. Motors draw about 2 to 3 A while walking with peaks near 5 A in simulation. Measure the pack fully charged: the XL330 is rated for 6.0V at most. |
 | Switch | Power switch | 1 | Main power switch for the robot. |
 | Storage | 16GB or larger microSD card | 1 | Use a reliable new card. The image expands the filesystem on first boot. |
 | IMU | BNO080/BNO085/BNO086 module | 1 | Read over I2C. The code auto-detects common BNO08x addresses. |
-| Mechanical parts | 3D-printed parts | 1 set | Print from `microduck-3d-print.3mf`. See [3D Printing](#3d-printing). PLA is recommended. |
-| Screws | M2/M2.5 self-tapping screws | Several | Used for servo mounting, horn mounting, and structural assembly. Keep extras. |
-| Bearings/shims | POM shims and steel shims | Several | Low-cost rotational support. |
-| Cables | Dynamixel 3-pin cables, JST wires, power connectors | Several | Servo daisy chains, power wiring, and splitters. |
+| Mechanical parts | 3D-printed parts | 65 | Print from `microduck-3d-print.3mf`. See [3D Printing](#3d-printing). PLA is recommended. |
+| Screws | M2 self-tapping screws, assorted 5 to 12 mm | 150 | The printed parts have 128 M2 clearance holes and 33 pilot holes, and some screws pass through two parts. |
+| Screws | M2.5 screws | 4 | Raspberry Pi mounting. |
+| Bearings | 22 x 16 x 4 mm | 11 | Printable: the print file includes 18. |
+| Bearings | 15 x 10 x 3 mm | 3 | Printable: the print file includes 2, so print one more. |
+| Cables | Dynamixel 3-pin cables | 14 | 5 per leg and 4 for the neck and head. Have 2 spares. |
+| Cables | USB cable, power wire, power connectors | 1 set | Raspberry Pi to OpenRB-150, battery, switch and 5V regulator. |
 | Setup tools | Dynamixel U2D2 + U2D2 Power Hub | 1 set | Used to configure servo IDs, baud rate, and parameters. One set can be shared across multiple robots. |
 
 Recommended extras:
@@ -92,6 +97,8 @@ All printable parts are in [`microduck-3d-print.3mf`](microduck-3d-print.3mf), a
 | 3 | Grey structural parts | 19 | <img src="docs/assets/print-plates/plate_3.png" alt="Print plate 3: Grey structural parts" width="180"> |
 | 4 | Structural parts, servo horns, bearings | 34 | <img src="docs/assets/print-plates/plate_4.png" alt="Print plate 4: Structural parts, servo horns, bearings" width="180"> |
 | 5 | Pale yellow eyepiece and foot soles | 3 | <img src="docs/assets/print-plates/plate_5.png" alt="Print plate 5: Pale yellow eyepiece and foot soles" width="180"> |
+
+Most parts have meaningless names in the file. The [assembly guide](docs/ASSEMBLY.md#printed-parts) lists what each one is.
 
 Settings saved in the file: Bambu Lab P1S, 0.4 mm nozzle, PLA, 0.2 mm layers, 15% infill, supports enabled, textured PEI plate. If you use another printer, select it in your slicer and check the layout and supports before printing.
 
@@ -453,11 +460,15 @@ Run these from the `microduck/` directory on your development computer:
 | Command | Description |
 | :--- | :--- |
 | `make sync` | Sync local deployment code to `~/microduck` on the Pi. |
-| `make setup` | Sync code and run `uv sync --frozen` on the Pi. Use after dependency changes. It needs a `uv.lock`, which this repository does not include: run `uv lock` in `microduck/` first. |
+| `make setup` | Sync code and run `uv sync --frozen` on the Pi. Use after dependency changes. |
 | `make run` | Sync and start the control loop. |
 | `make stop` | Stop the control loop. |
 | `make shutdown` | Safely shut down the Pi. |
 | `make imu` | Print IMU/gyro data. |
+| `make sim-test` | Test the walking model in simulation. No robot needed. |
+| `make sim` | Drive the simulated duck with the keyboard. |
+| `make viewer` | Show the duck model without physics. |
+| `make direction-check` | Compare each real joint with the model using sliders. |
 | `make voltage` | Read servo voltage. |
 | `make voltage ID=2` | Read voltage from a specific servo. |
 | `make gamepad-headless-enable` | Install and enable the headless gamepad service. |
@@ -480,9 +491,34 @@ make sync
 
 The next run will load the new `walk.onnx`.
 
+## Simulation
+
+You can test the walking model on your computer before buying anything. Install [uv](https://docs.astral.sh/uv/), then:
+
+```bash
+cd microduck
+make sim-test    # automatic test, no window or graphics card needed
+make sim         # interactive: press v to walk, arrow keys to steer
+```
+
+<p align="center">
+  <img src="docs/assets/simulated-walk.gif" alt="Simulated Microduck walking forward" width="400">
+</p>
+
+The test runs the robot's own walking code on the duck model. In all 28 runs (seven movements in each of four conditions) the duck stayed upright and moved the right way:
+
+| Condition | Forward | Backward | Sideways | Turning | Largest tilt |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| 7.5 V | 83% | 70% | 18 to 27% | 50 to 54% | 6° |
+| 6.0 V | 70% | 53% | 13 to 23% | 37 to 45% | 7° |
+| 5.0 V | 74% | 40% | 12 to 15% | 29 to 42% | 8° |
+| 7.5 V with sideways pushes | 84% | 69% | 17 to 28% | 55 to 57% | 15° |
+
+The percentages show how much of the requested speed it reached. The included walking model is good at going forward, weak at stepping sideways, and curves slightly to the left. It cannot balance during the start-up pose, so hold the robot until walking is switched on. A simulation cannot catch assembly mistakes, loose screws or weak batteries.
+
 ## Training
 
-The training environment is in [`mjlab_microduck/`](mjlab_microduck/README.md). It covers setup, playing the included checkpoint, training your own policy and exporting it to ONNX. Training needs an NVIDIA GPU; building and running the robot does not.
+The training environment is in [`mjlab_microduck/`](mjlab_microduck/README.md). It covers setup, training your own policy and exporting it to ONNX. Training needs an NVIDIA GPU; building and running the robot does not.
 
 ## Rebuilding a Release Image
 
@@ -514,7 +550,8 @@ For the exact clean-up commands, see the Microban project's [SD card cloning gui
 ├── README.md
 ├── microduck-3d-print.3mf        # all printable parts, five plates
 ├── bno08x_calibrate_ui.py        # IMU check tool, runs on your computer
-├── docs/assets/                  # images used in this README
+├── docs/ASSEMBLY.md              # step-by-step assembly guide
+├── docs/assets/                  # images
 ├── scripts/                      # live IMU orientation viewer
 ├── microduck/                    # code that runs on the robot
 │   ├── Makefile
@@ -522,11 +559,12 @@ For the exact clean-up commands, see the Microban project's [SD card cloning gui
 │   │   ├── main.py
 │   │   ├── agents/walk.onnx      # trained walking policy
 │   │   ├── moves/walk.py
+│   │   ├── sim/                  # simulator and walking test
 │   │   └── model/                # Microban humanoid model, not the duck
 │   └── systemd/                  # headless gamepad service
 └── mjlab_microduck/              # reinforcement learning training
     └── src/mjlab_microduck/
-        ├── agents/velocity.pt    # trained checkpoint
+        ├── agents/velocity.pt    # Microban humanoid checkpoint, not the duck
         ├── robot/                # duck simulation model and meshes
         └── tasks/
 ```
@@ -590,7 +628,17 @@ Hold the robot first, then check:
 - The 3D print file is renamed to `microduck-3d-print.3mf`, and its plate names are translated. The part geometry is unchanged.
 - The duck simulation model (`mjlab_microduck/src/mjlab_microduck/robot/`) is restored from the original project's git history, because the training code cannot load without it.
 - The `microduck/cad/` and `microduck/docs/` folders that the original author deleted are not restored. They describe the Microban humanoid, whose parts and servo IDs do not match this duck.
-- Added a print plate guide, sub-project READMEs, a table of contents and a license overview.
+- Added the [assembly guide](docs/ASSEMBLY.md), exact part counts, a print plate guide, sub-project READMEs, a table of contents and a license overview.
+- The prebuilt image is republished without leftover private data.
+
+Fixes to the code:
+
+- `make sim` and `make viewer` crashed because they loaded the humanoid model. They now use the duck, with the motor and sensor setup used in training.
+- Added `make sim-test`, an automatic walking test.
+- The training environment could not be installed or started: one dependency pointed to a deleted branch and newer releases of others were incompatible. Versions are now pinned and locked.
+- Restored the missing `uv.lock` that `make setup` needs.
+- The calibration tool used an outdated sensor orientation, so a correctly mounted sensor looked wrong.
+- The head movement used a joint the duck does not have.
 
 ## License
 

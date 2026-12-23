@@ -27,7 +27,6 @@ from observer import Observer, Observation
 from input.input_source import InputSource, UserInput, scale_velocity
 from moves.move import MotorCommand, Move, MoveState
 from moves.rotate_head import RotateHeadMove
-from moves.squat import SquatMove
 from moves.walk import WalkMove
 
 
@@ -51,7 +50,6 @@ class Scheduler:
         # All moves are registered here. They only run when activated via user_input.active_moves.
         self.registered_moves: dict[str, Move] = moves if moves is not None else {
             "head": RotateHeadMove(),
-            "squat": SquatMove(),
             "walk": WalkMove(),
         }
 

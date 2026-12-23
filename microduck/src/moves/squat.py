@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Marc Duclusaud
 
+"""Squat for the Microban humanoid that this code derives from.
+
+It uses joints the duck does not have (shoulders, ankle roll), so nothing here runs it.
+"""
+
 import math
 import placo
 

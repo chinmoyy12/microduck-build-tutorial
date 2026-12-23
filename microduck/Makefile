@@ -1,4 +1,4 @@
-.PHONY: sync setup run stop shutdown voltage imu imu-check imu-viewer sim viewer direction-check direction-check-sim gamepad-headless-enable gamepad-headless-disable
+.PHONY: sync setup run stop shutdown voltage imu imu-check imu-viewer sim sim-test viewer direction-check direction-check-sim gamepad-headless-enable gamepad-headless-disable
 
 HOST ?= microduck
 ID ?=
@@ -27,8 +27,11 @@ setup: sync
 sim:
 	PYTHONPATH=src uv run --group sim src/sim/sim_main.py --hz 50
 
+sim-test:
+	PYTHONPATH=src uv run --group sim src/sim/walk_test.py
+
 viewer:
-	PYTHONPATH=src uv run src/sim/viewer_main.py --hz 25
+	PYTHONPATH=src uv run --group sim src/sim/viewer_main.py --hz 25
 
 direction-check:
 	PYTHONPATH=src uv run --group sim src/debug/mujoco_motor_direction_check.py --host $(HOST) --serial-port $(SERIAL_PORT)
@@ -60,7 +63,7 @@ shutdown:
 	ssh -tt $(HOST) "sudo shutdown -h now"
 
 # Opt-in headless mode: a service launches the control loop when START is held 2s on
-# the gamepad (no SSH needed); B stops it. See docs/usage.md.
+# the gamepad (no SSH needed); B stops it. See the main README.
 gamepad-headless-enable: sync
 	ssh -tt $(HOST) "bash -l -c 'cd microduck && sudo bash systemd/install-gamepad-daemon.sh'"
 
